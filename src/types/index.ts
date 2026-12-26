@@ -54,7 +54,6 @@ export interface Invite {
 export interface AuthResponse {
   user: User;
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface LoginCredentials {

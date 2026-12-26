@@ -103,7 +103,7 @@ The app will be available at `http://localhost:3000`
 
 - **Login**: Email/password authentication
 - **Register**: Invite-based registration (no self-signup)
-- **Token Refresh**: Automatic access token refresh
+- **Token Refresh**: Automatic, using an httpOnly cookie; the session is restored on page load
 - **Logout**: Clears tokens and redirects to login
 
 ### Dashboard
@@ -183,8 +183,8 @@ The app will be available at `http://localhost:3000`
 {
   user: User | null;
   accessToken: string | null;
-  refreshToken: string | null;
   isAuthenticated: boolean;
+  isRestoring: boolean;
 }
 ```
 
@@ -196,7 +196,7 @@ The app will be available at `http://localhost:3000`
 }
 ```
 
-Both slices persist to localStorage for session continuity.
+The theme persists to localStorage. The access token stays in memory only.
 
 ## API Integration
 

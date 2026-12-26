@@ -1,12 +1,30 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Layout, ProtectedRoute } from './components/layout';
 import { Login, Register, Dashboard, Users, Projects } from './pages';
-import { useAppSelector } from './store/hooks';
+import { Spinner } from './components/ui';
+import { refreshSession } from './services/api';
+import { useAppDispatch, useAppSelector } from './store/hooks';
+import { logout } from './store/slices/authSlice';
 import { UserRole } from './types';
 
 const App: React.FC = () => {
-    const { isAuthenticated } = useAppSelector((state) => state.auth);
+    const { isAuthenticated, isRestoring } = useAppSelector((state) => state.auth);
+    const dispatch = useAppDispatch();
+
+    useEffect(() => {
+        // Older versions stored tokens here
+        localStorage.removeItem('auth');
+        refreshSession().catch(() => dispatch(logout()));
+    }, [dispatch]);
+
+    if (isRestoring) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+                <Spinner />
+            </div>
+        );
+    }
 
     return (
         <Routes>

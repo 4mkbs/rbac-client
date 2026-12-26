@@ -1,11 +1,13 @@
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { store } from '../store';
 import { logout, setCredentials } from '../store/slices/authSlice';
+import { ApiResponse, AuthResponse } from '../types';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 const api: AxiosInstance = axios.create({
   baseURL: API_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -14,62 +16,82 @@ const api: AxiosInstance = axios.create({
 // Request interceptor to add auth token
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const state = store.getState();
-    const token = state.auth.accessToken;
-    
+    const token = store.getState().auth.accessToken;
+
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    
+
     return config;
   },
   (error) => Promise.reject(error)
 );
 
+const requestNewSession = async (): Promise<string> => {
+  const response = await axios.post<ApiResponse<AuthResponse>>(
+    `${API_URL}/auth/refresh-token`,
+    null,
+    { withCredentials: true }
+  );
+  const session = response.data.data!;
+  store.dispatch(setCredentials(session));
+  return session.accessToken;
+};
+
+let pendingRefresh: Promise<string> | null = null;
+
+/**
+ * Get a new access token using the refresh cookie.
+ * A refresh token works only once, so requests in this tab share one call and
+ * the lock makes other tabs wait for the new cookie.
+ */
+export const refreshSession = (): Promise<string> => {
+  if (!pendingRefresh) {
+    pendingRefresh = (
+      navigator.locks
+        ? navigator.locks.request('auth-refresh', requestNewSession)
+        : requestNewSession()
+    ).finally(() => {
+      pendingRefresh = null;
+    });
+  }
+  return pendingRefresh;
+};
+
+// A 401 from these means wrong credentials, not an expired access token
+const PUBLIC_AUTH_ROUTES = ['/auth/login', '/auth/register-via-invite'];
+
 // Response interceptor to handle token refresh
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
-    
-    // If error is 401 and we haven't retried yet
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-      
-      const state = store.getState();
-      const refreshToken = state.auth.refreshToken;
-      
-      if (refreshToken) {
-        try {
-          const response = await axios.post(`${API_URL}/auth/refresh-token`, {
-            refreshToken,
-          });
-          
-          const { accessToken, refreshToken: newRefreshToken } = response.data.data;
-          
-          store.dispatch(setCredentials({
-            accessToken,
-            refreshToken: newRefreshToken,
-            user: state.auth.user!,
-          }));
-          
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-          }
-          
-          return api(originalRequest);
-        } catch (refreshError) {
-          store.dispatch(logout());
-          window.location.href = '/login';
-          return Promise.reject(refreshError);
-        }
-      } else {
-        store.dispatch(logout());
-        window.location.href = '/login';
-      }
+    const originalRequest = error.config as
+      | (InternalAxiosRequestConfig & { _retry?: boolean })
+      | undefined;
+
+    if (
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry ||
+      PUBLIC_AUTH_ROUTES.includes(originalRequest.url ?? '')
+    ) {
+      return Promise.reject(error);
     }
-    
-    return Promise.reject(error);
+
+    originalRequest._retry = true;
+
+    try {
+      await refreshSession();
+    } catch (refreshError) {
+      const status = (refreshError as AxiosError).response?.status;
+      // Keep the user signed in through network and server errors
+      if (status === 401 || status === 403) {
+        store.dispatch(logout());
+      }
+      return Promise.reject(refreshError);
+    }
+
+    return api(originalRequest);
   }
 );
 
