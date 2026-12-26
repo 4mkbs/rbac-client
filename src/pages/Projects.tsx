@@ -36,6 +36,7 @@ const projectStatusOptions = [
 const Projects: React.FC = () => {
     const { user } = useAppSelector((state) => state.auth);
     const isAdmin = user?.role === UserRole.ADMIN;
+    const canEdit = isAdmin || user?.role === UserRole.MANAGER;
 
     const [projects, setProjects] = useState<Project[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -315,7 +316,7 @@ const Projects: React.FC = () => {
                                         Created: {new Date(project.createdAt).toLocaleDateString()}
                                     </div>
                                 </div>
-                                {isAdmin && (
+                                {canEdit && (
                                     <div className="px-6 py-3 bg-gray-50 dark:bg-gray-700 flex justify-end space-x-2">
                                         {project.isDeleted ? (
                                             <Button
@@ -336,14 +337,16 @@ const Projects: React.FC = () => {
                                                 >
                                                     Edit
                                                 </Button>
-                                                <Button
-                                                    variant="danger"
-                                                    size="sm"
-                                                    onClick={() => handleDeleteClick(project)}
-                                                    leftIcon={<TrashIcon className="h-4 w-4" />}
-                                                >
-                                                    Delete
-                                                </Button>
+                                                {isAdmin && (
+                                                    <Button
+                                                        variant="danger"
+                                                        size="sm"
+                                                        onClick={() => handleDeleteClick(project)}
+                                                        leftIcon={<TrashIcon className="h-4 w-4" />}
+                                                    >
+                                                        Delete
+                                                    </Button>
+                                                )}
                                             </>
                                         )}
                                     </div>

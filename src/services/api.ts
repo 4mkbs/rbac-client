@@ -46,15 +46,16 @@ let pendingRefresh: Promise<string> | null = null;
  * the lock makes other tabs wait for the new cookie.
  */
 export const refreshSession = (): Promise<string> => {
-  if (!pendingRefresh) {
-    pendingRefresh = (
-      navigator.locks
-        ? navigator.locks.request('auth-refresh', requestNewSession)
-        : requestNewSession()
-    ).finally(() => {
-      pendingRefresh = null;
-    });
-  }
+  if (pendingRefresh) return pendingRefresh;
+
+  const refresh = async (): Promise<string> =>
+    navigator.locks
+      ? navigator.locks.request('auth-refresh', requestNewSession)
+      : requestNewSession();
+
+  pendingRefresh = refresh().finally(() => {
+    pendingRefresh = null;
+  });
   return pendingRefresh;
 };
 

@@ -127,7 +127,7 @@ The app will be available at `http://localhost:3000`
 - Create new projects (all users)
 - View all projects with pagination
 - Search and filter projects
-- Edit projects (Admin only)
+- Edit projects (Manager and Admin)
 - Soft delete projects (Admin only)
 - Restore deleted projects (Admin only)
 - View deleted projects toggle
