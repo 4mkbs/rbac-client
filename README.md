@@ -77,19 +77,7 @@ frontend/
 npm install
 ```
 
-2. Create environment file:
-
-```bash
-cp .env.example .env
-```
-
-3. Configure `.env`:
-
-```env
-VITE_API_URL=/api
-```
-
-4. Start the development server:
+2. Start the development server:
 
 ```bash
 npm run dev
@@ -264,11 +252,11 @@ The theme persists to localStorage. The access token stays in memory only.
 | `npm run preview` | Preview production build |
 | `npm run lint`    | Run ESLint               |
 
-## Environment Variables
+## API Address
 
-| Variable       | Description     | Default        |
-| -------------- | --------------- | -------------- |
-| `VITE_API_URL` | Backend API URL | `/api` (proxy) |
+The app always calls `/api` on its own address, so the refresh cookie is
+first-party. Vite forwards it in development (`vite.config.ts`) and Vercel in
+production (`vercel.json`). No environment variables are needed.
 
 ## Styling
 

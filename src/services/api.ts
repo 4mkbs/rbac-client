@@ -3,7 +3,9 @@ import { store } from '../store';
 import { logout, setCredentials } from '../store/slices/authSlice';
 import { ApiResponse, AuthResponse } from '../types';
 
-const API_URL = import.meta.env.VITE_API_URL || '/api';
+// Always the same origin, so the refresh cookie is first-party. Vite forwards
+// /api in development (vite.config.ts) and Vercel in production (vercel.json).
+const API_URL = '/api';
 
 const api: AxiosInstance = axios.create({
   baseURL: API_URL,
