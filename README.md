@@ -86,7 +86,7 @@ cp .env.example .env
 3. Configure `.env`:
 
 ```env
-VITE_API_URL=http://localhost:5000/api
+VITE_API_URL=/api
 ```
 
 4. Start the development server:
@@ -120,7 +120,16 @@ The app will be available at `http://localhost:3000`
 - Change user roles
 - Activate/deactivate users
 - Create and manage invites
-- Copy invite links
+- Renew or cancel invites; each link is shown once
+
+### Sessions
+
+- See the devices signed in to your account
+- End one session, or all others together
+
+### Audit Log (Admin Only)
+
+- Filter by person, action and date
 
 ### Project Management
 

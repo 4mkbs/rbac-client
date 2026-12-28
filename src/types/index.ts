@@ -44,9 +44,9 @@ export interface Invite {
   _id?: string;
   email: string;
   role: UserRole;
-  token: string;
   expiresAt: string;
-  acceptedAt?: string;
+  acceptedAt?: string | null;
+  cancelledAt?: string | null;
   createdBy: User | string;
   createdAt: string;
 }
@@ -123,5 +123,52 @@ export interface ProjectQueryParams extends QueryParams {
 }
 
 export interface InviteQueryParams extends QueryParams {
-  status?: 'pending' | 'accepted' | 'expired';
+  status?: 'pending' | 'accepted' | 'expired' | 'cancelled';
+}
+
+export interface Session {
+  id: string;
+  ipAddress?: string;
+  userAgent?: string;
+  signedInAt: string;
+  lastUsedAt: string;
+  isCurrent: boolean;
+}
+
+export const AUDIT_ACTIONS = {
+  USER_LOGIN: 'Signed in',
+  USER_LOGOUT: 'Signed out',
+  USER_CREATED: 'Account created',
+  USER_UPDATED: 'User updated',
+  USER_ROLE_CHANGED: 'Role changed',
+  USER_STATUS_CHANGED: 'Status changed',
+  INVITE_CREATED: 'Invite created',
+  INVITE_ACCEPTED: 'Invite accepted',
+  INVITE_RENEWED: 'Invite link renewed',
+  INVITE_CANCELLED: 'Invite cancelled',
+  SESSION_ENDED: 'Session ended',
+  PROJECT_CREATED: 'Project created',
+  PROJECT_UPDATED: 'Project updated',
+  PROJECT_DELETED: 'Project deleted',
+} as const;
+
+export type AuditAction = keyof typeof AUDIT_ACTIONS;
+
+export interface AuditLog {
+  _id: string;
+  action: AuditAction;
+  userId?: { _id: string; name: string; email: string } | null;
+  targetType?: string;
+  details?: Record<string, unknown>;
+  ipAddress?: string;
+  createdAt: string;
+}
+
+export interface AuditLogQueryParams {
+  page?: number;
+  limit?: number;
+  action?: AuditAction;
+  user?: string;
+  from?: string;
+  to?: string;
 }

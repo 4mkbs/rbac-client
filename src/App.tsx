@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Layout, ProtectedRoute } from './components/layout';
-import { Login, Register, Dashboard, Users, Projects } from './pages';
+import { Login, Register, Dashboard, Users, Projects, Sessions, AuditLogs } from './pages';
 import { Spinner } from './components/ui';
 import { refreshSession } from './services/api';
 import { useAppDispatch, useAppSelector } from './store/hooks';
@@ -71,6 +71,28 @@ const App: React.FC = () => {
                     <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
                         <Layout>
                             <Users />
+                        </Layout>
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route
+                path="/audit-log"
+                element={
+                    <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
+                        <Layout>
+                            <AuditLogs />
+                        </Layout>
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route
+                path="/sessions"
+                element={
+                    <ProtectedRoute>
+                        <Layout>
+                            <Sessions />
                         </Layout>
                     </ProtectedRoute>
                 }

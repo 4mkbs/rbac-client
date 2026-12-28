@@ -148,9 +148,42 @@ const Users: React.FC = () => {
         }
     };
 
-    const handleCopyInviteLink = () => {
-        navigator.clipboard.writeText(lastInviteLink);
-        toast.success('Invite link copied to clipboard!');
+    const handleRenewInvite = async (invite: Invite) => {
+        setIsSubmitting(true);
+        try {
+            const response = await authService.renewInvite(invite._id || invite.id);
+            setLastInviteLink(response.data!.inviteLink);
+            setIsInviteModalOpen(true);
+        } catch (error) {
+            const axiosError = error as AxiosError<{ message: string }>;
+            toast.error(axiosError.response?.data?.message || 'Failed to create a new link');
+        } finally {
+            setIsSubmitting(false);
+            fetchInvites();
+        }
+    };
+
+    const handleCancelInvite = async (invite: Invite) => {
+        setIsSubmitting(true);
+        try {
+            await authService.cancelInvite(invite._id || invite.id);
+            toast.success('Invite cancelled');
+        } catch (error) {
+            const axiosError = error as AxiosError<{ message: string }>;
+            toast.error(axiosError.response?.data?.message || 'Failed to cancel invite');
+        } finally {
+            setIsSubmitting(false);
+            fetchInvites();
+        }
+    };
+
+    const handleCopyInviteLink = async () => {
+        try {
+            await navigator.clipboard.writeText(lastInviteLink);
+            toast.success('Invite link copied to clipboard!');
+        } catch {
+            toast.error('Could not copy. Select the link and copy it.');
+        }
     };
 
     const handleEditUser = (user: User) => {
@@ -391,12 +424,23 @@ const Users: React.FC = () => {
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                                         Expires
                                     </th>
+                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                        Actions
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                                 {invites.map((invite) => {
                                     const isExpired = new Date(invite.expiresAt) < new Date();
                                     const isAccepted = !!invite.acceptedAt;
+                                    const isCancelled = !!invite.cancelledAt;
+                                    const [label, variant] = isAccepted
+                                        ? (['Accepted', 'success'] as const)
+                                        : isCancelled
+                                          ? (['Cancelled', 'gray'] as const)
+                                          : isExpired
+                                            ? (['Expired', 'danger'] as const)
+                                            : (['Pending', 'warning'] as const);
 
                                     return (
                                         <tr key={invite._id || invite.id}>
@@ -409,14 +453,32 @@ const Users: React.FC = () => {
                                                 </Badge>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
-                                                <Badge
-                                                    variant={isAccepted ? 'success' : isExpired ? 'danger' : 'warning'}
-                                                >
-                                                    {isAccepted ? 'Accepted' : isExpired ? 'Expired' : 'Pending'}
-                                                </Badge>
+                                                <Badge variant={variant}>{label}</Badge>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                                 {new Date(invite.expiresAt).toLocaleString()}
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-right">
+                                                {!isAccepted && !isCancelled && (
+                                                    <>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            disabled={isSubmitting}
+                                                            onClick={() => handleRenewInvite(invite)}
+                                                        >
+                                                            New link
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            disabled={isSubmitting}
+                                                            onClick={() => handleCancelInvite(invite)}
+                                                        >
+                                                            Cancel
+                                                        </Button>
+                                                    </>
+                                                )}
                                             </td>
                                         </tr>
                                     );
@@ -440,10 +502,11 @@ const Users: React.FC = () => {
                     setIsInviteModalOpen(false);
                     setLastInviteLink('');
                 }}
-                title="Invite New User"
+                title={lastInviteLink ? 'Invite Link' : 'Invite New User'}
                 size="md"
             >
                 <div className="space-y-4">
+                    {!lastInviteLink && (<>
                     <Input
                         label="Email Address"
                         type="email"
@@ -458,11 +521,12 @@ const Users: React.FC = () => {
                         value={inviteRole}
                         onChange={(value) => setInviteRole(value as UserRole)}
                     />
+                    </>)}
 
                     {lastInviteLink && (
                         <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg p-4">
                             <p className="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
-                                Invite Link Created!
+                                Copy this link now. It is shown only once.
                             </p>
                             <div className="flex items-center space-x-2">
                                 <input
@@ -493,9 +557,11 @@ const Users: React.FC = () => {
                         >
                             Close
                         </Button>
-                        <Button onClick={handleCreateInvite} isLoading={isSubmitting}>
-                            Send Invite
-                        </Button>
+                        {!lastInviteLink && (
+                            <Button onClick={handleCreateInvite} isLoading={isSubmitting}>
+                                Create Invite
+                            </Button>
+                        )}
                     </div>
                 </div>
             </Modal>

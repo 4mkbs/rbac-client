@@ -11,6 +11,8 @@ import {
     MoonIcon,
     ArrowRightOnRectangleIcon,
     UserCircleIcon,
+    ClipboardDocumentListIcon,
+    ComputerDesktopIcon,
 } from '@heroicons/react/24/outline';
 import { useAppSelector, useAppDispatch } from '../../store/hooks';
 import { logout } from '../../store/slices/authSlice';
@@ -35,8 +37,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
         { name: 'Projects', href: '/projects', icon: FolderIcon },
         ...(user?.role === UserRole.ADMIN
-            ? [{ name: 'Users', href: '/users', icon: UserGroupIcon }]
+            ? [
+                { name: 'Users', href: '/users', icon: UserGroupIcon },
+                { name: 'Audit Log', href: '/audit-log', icon: ClipboardDocumentListIcon },
+            ]
             : []),
+        { name: 'Sessions', href: '/sessions', icon: ComputerDesktopIcon },
     ];
 
     const handleLogout = async () => {

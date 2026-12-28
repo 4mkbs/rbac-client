@@ -3,3 +3,5 @@ export { default as Register } from './Register';
 export { default as Dashboard } from './Dashboard';
 export { default as Users } from './Users';
 export { default as Projects } from './Projects';
+export { default as Sessions } from './Sessions';
+export { default as AuditLogs } from './AuditLogs';

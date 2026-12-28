@@ -5,6 +5,7 @@ import {
   InviteData,
   AuthResponse,
   ApiResponse,
+  Session,
   User,
   UserRole,
 } from '../types';
@@ -20,8 +21,33 @@ export const authService = {
     return response.data;
   },
 
-  createInvite: async (data: InviteData): Promise<ApiResponse<{ invite: { id: string; email: string; role: UserRole; token: string; expiresAt: string }; inviteLink: string }>> => {
+  createInvite: async (data: InviteData): Promise<ApiResponse<{ invite: { id: string; email: string; role: UserRole; expiresAt: string }; inviteLink: string }>> => {
     const response = await api.post('/auth/invite', data);
+    return response.data;
+  },
+
+  renewInvite: async (id: string): Promise<ApiResponse<{ inviteLink: string; expiresAt: string }>> => {
+    const response = await api.post(`/auth/invites/${id}/renew`);
+    return response.data;
+  },
+
+  cancelInvite: async (id: string): Promise<ApiResponse> => {
+    const response = await api.delete(`/auth/invites/${id}`);
+    return response.data;
+  },
+
+  getSessions: async (): Promise<ApiResponse<Session[]>> => {
+    const response = await api.get('/auth/sessions');
+    return response.data;
+  },
+
+  endSession: async (id: string): Promise<ApiResponse> => {
+    const response = await api.delete(`/auth/sessions/${id}`);
+    return response.data;
+  },
+
+  endOtherSessions: async (): Promise<ApiResponse<{ ended: number }>> => {
+    const response = await api.delete('/auth/sessions');
     return response.data;
   },
 
