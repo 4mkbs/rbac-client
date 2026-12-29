@@ -1,300 +1,48 @@
-# RBAC Admin System - Frontend
+# Keyroster website
 
-A React-based frontend for the Role-Based Access Control Admin and Project Management System.
+Keyroster shows a small team who can reach which app, and what still has to be
+closed. This is the website. The API is in the `rbac-server` repository.
 
-## Tech Stack
+React 18, TypeScript, Vite, Redux Toolkit and Tailwind CSS.
 
-- **Framework**: React 18
-- **Language**: TypeScript
-- **Build Tool**: Vite
-- **State Management**: Redux Toolkit
-- **Routing**: React Router v6
-- **Styling**: Tailwind CSS
-- **UI Components**: Headless UI, Heroicons
-- **HTTP Client**: Axios
-- **Notifications**: React Hot Toast
+## Run it
 
-## Project Structure
-
-```
-frontend/
-├── src/
-│   ├── components/
-│   │   ├── ui/              # Reusable UI components
-│   │   │   ├── Button.tsx
-│   │   │   ├── Input.tsx
-│   │   │   ├── Select.tsx
-│   │   │   ├── Modal.tsx
-│   │   │   ├── Badge.tsx
-│   │   │   ├── Pagination.tsx
-│   │   │   ├── Spinner.tsx
-│   │   │   └── Textarea.tsx
-│   │   └── layout/          # Layout components
-│   │       ├── Layout.tsx
-│   │       └── ProtectedRoute.tsx
-│   ├── pages/               # Page components
-│   │   ├── Login.tsx
-│   │   ├── Register.tsx
-│   │   ├── Dashboard.tsx
-│   │   ├── Users.tsx
-│   │   └── Projects.tsx
-│   ├── services/            # API services
-│   │   ├── api.ts           # Axios instance with interceptors
-│   │   ├── auth.ts
-│   │   ├── users.ts
-│   │   └── projects.ts
-│   ├── store/               # Redux store
-│   │   ├── index.ts
-│   │   ├── hooks.ts
-│   │   └── slices/
-│   │       ├── authSlice.ts
-│   │       └── themeSlice.ts
-│   ├── types/               # TypeScript types
-│   │   └── index.ts
-│   ├── App.tsx              # Main application
-│   ├── main.tsx             # Entry point
-│   └── index.css            # Global styles
-├── index.html
-├── vite.config.ts
-├── tailwind.config.js
-├── tsconfig.json
-└── package.json
-```
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js v18+
-- npm or yarn
-- Backend server running on port 5000
-
-### Installation
-
-1. Install dependencies:
+Start the API on port 5000 first (see its README), then:
 
 ```bash
-npm install
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm test       # date rules, in two time zones
+pnpm build
 ```
 
-2. Start the development server:
+The app always calls `/api` on its own address, so the refresh cookie is first-party.
+Vite forwards it in development and `vercel.json` in production.
 
-```bash
-npm run dev
-```
-
-The app will be available at `http://localhost:3000`
-
-## Features
-
-### Authentication
-
-- **Login**: Email/password authentication
-- **Register**: Invite-based registration (no self-signup)
-- **Token Refresh**: Automatic, using an httpOnly cookie; the session is restored on page load
-- **Logout**: Clears tokens and redirects to login
-
-### Dashboard
-
-- Overview statistics (users, projects, invites)
-- Recent projects list
-- Role-based content display
-
-### User Management (Admin Only)
-
-- View all users with pagination
-- Search users by name/email
-- Filter by role and status
-- Change user roles
-- Activate/deactivate users
-- Create and manage invites
-- Renew or cancel invites; each link is shown once
-
-### Sessions
-
-- See the devices signed in to your account
-- End one session, or all others together
-
-### Audit Log (Admin Only)
-
-- Filter by person, action and date
-
-### Project Management
-
-- Create new projects (all users)
-- View all projects with pagination
-- Search and filter projects
-- Edit projects (Manager and Admin)
-- Soft delete projects (Admin only)
-- Restore deleted projects (Admin only)
-- View deleted projects toggle
-
-### UI Features
-
-- **Dark Mode**: Toggle between light and dark themes
-- **Responsive**: Mobile-friendly design
-- **Loading States**: Spinners and skeleton loading
-- **Toast Notifications**: Success/error feedback
-- **Form Validation**: Client-side validation
+**Before deploying:** `vercel.json` still points to the API of the older RBAC project.
+Change it to the new API first.
 
 ## Pages
 
-### Login (`/login`)
+| Path | Page | Who |
+|---|---|---|
+| `/` | Access map | Everyone. Members see only their own access |
+| `/close` | Accounts to close | Owner, manager |
+| `/history` | History | Owner |
+| `/users` | Sign-ins and invites | Owner |
+| `/sessions` | Your devices | Everyone |
+| `/signup`, `/register`, `/login` | New organization, invite, sign in | Signed out |
 
-- Email and password fields
-- Validation feedback
-- Link to register page
+The API checks every permission again. Hiding a page is only for convenience.
 
-### Register (`/register`)
+## Colours
 
-- Invite token validation
-- Shows invite details (email, role)
-- Name and password fields
-- Automatic redirect after registration
+Each colour has one meaning. Darker blue is a higher level of access, amber is access
+that ends, red is access that must be closed, and green is closed. The words are
+always there too, so nobody has to rely on colour.
 
-### Dashboard (`/dashboard`)
+## Code
 
-- Stats cards (projects, users, invites)
-- Recent projects
-- Quick actions based on role
-
-### Users (`/users`) - Admin Only
-
-- Tabs: Users / Invites
-- Search and filter
-- User cards with edit modal
-- Invite creation modal
-
-### Projects (`/projects`)
-
-- Project cards grid
-- Create/Edit modal
-- Status filtering
-- Deleted projects toggle
-
-## State Management
-
-### Auth Slice
-
-```typescript
-{
-  user: User | null;
-  accessToken: string | null;
-  isAuthenticated: boolean;
-  isRestoring: boolean;
-}
-```
-
-### Theme Slice
-
-```typescript
-{
-  isDark: boolean;
-}
-```
-
-The theme persists to localStorage. The access token stays in memory only.
-
-## API Integration
-
-### Axios Interceptors
-
-**Request Interceptor:**
-
-- Adds Authorization header with access token
-
-**Response Interceptor:**
-
-- Handles 401 errors
-- Attempts token refresh automatically
-- Retries failed request with new token
-- Logs out user if refresh fails
-
-## Routing
-
-| Path         | Component             | Access     |
-| ------------ | --------------------- | ---------- |
-| `/login`     | Login                 | Public     |
-| `/register`  | Register              | Public     |
-| `/dashboard` | Dashboard             | Protected  |
-| `/users`     | Users                 | Admin Only |
-| `/projects`  | Projects              | Protected  |
-| `/`          | Redirect to Dashboard | -          |
-
-## Components
-
-### UI Components
-
-| Component    | Description                       |
-| ------------ | --------------------------------- |
-| `Button`     | Customizable button with variants |
-| `Input`      | Form input with label and error   |
-| `Select`     | Dropdown select component         |
-| `Modal`      | Dialog modal with overlay         |
-| `Badge`      | Status/role badges                |
-| `Pagination` | Page navigation                   |
-| `Spinner`    | Loading indicator                 |
-| `Textarea`   | Multi-line text input             |
-
-### Layout Components
-
-| Component        | Description                         |
-| ---------------- | ----------------------------------- |
-| `Layout`         | Main layout with sidebar and header |
-| `ProtectedRoute` | Route guard for authentication      |
-
-## Scripts
-
-| Command           | Description              |
-| ----------------- | ------------------------ |
-| `npm run dev`     | Start development server |
-| `npm run build`   | Build for production     |
-| `npm run preview` | Preview production build |
-| `npm run lint`    | Run ESLint               |
-
-## API Address
-
-The app always calls `/api` on its own address, so the refresh cookie is
-first-party. Vite forwards it in development (`vite.config.ts`) and Vercel in
-production (`vercel.json`). No environment variables are needed.
-
-## Styling
-
-### Tailwind Configuration
-
-- Custom primary color palette
-- Dark mode support (class-based)
-- Custom component classes in `index.css`
-
-### Theme Toggle
-
-- Stored in localStorage
-- Applied via `dark` class on `<html>`
-- Toggleable from header menu
-
-## Test Credentials
-
-| Role    | Email               | Password    |
-| ------- | ------------------- | ----------- |
-| Admin   | admin@example.com   | Admin@123   |
-| Manager | manager@example.com | Manager@123 |
-| Staff   | staff@example.com   | Staff@123   |
-
-## Browser Support
-
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
-
-## Build
-
-```bash
-# Build for production
-npm run build
-
-# Preview build
-npm run preview
-```
-
-Output is generated in the `dist/` folder.
+- `src/lib/access.ts`: rules for dates and for what must be closed
+- `src/access/`: the shared map and the dialogs that change it
+- `src/services/api.ts`: access token in memory, one shared refresh at a time
