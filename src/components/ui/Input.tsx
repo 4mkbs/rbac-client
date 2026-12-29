@@ -1,4 +1,4 @@
-import React, { memo, forwardRef } from 'react';
+import React, { memo, forwardRef, useId } from 'react';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label?: string;
@@ -8,14 +8,15 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
     ({ label, error, helperText, className = '', id, ...props }, ref) => {
-        const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
+        const generatedId = useId();
+        const inputId = id || generatedId;
 
         return (
             <div className="w-full">
                 {label && (
                     <label
                         htmlFor={inputId}
-                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                        className="block text-sm font-medium text-gray-700 mb-1"
                     >
                         {label}
                     </label>
@@ -26,21 +27,21 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                     className={`
             block w-full px-3 py-2 border rounded-md shadow-sm 
             placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-0
-            sm:text-sm dark:bg-gray-700 dark:text-white dark:placeholder-gray-400
+            sm:text-sm 
             ${error
-                            ? 'border-red-300 focus:ring-red-500 focus:border-red-500 dark:border-red-500'
-                            : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:border-gray-600'
+                            ? 'border-red-300 focus:ring-red-500 focus:border-red-500 '
+                            : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500 '
                         }
-            ${props.disabled ? 'bg-gray-100 dark:bg-gray-800 cursor-not-allowed' : ''}
+            ${props.disabled ? 'bg-panel cursor-not-allowed' : ''}
             ${className}
           `}
                     {...props}
                 />
                 {error && (
-                    <p className="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
+                    <p className="mt-1 text-sm text-red-600 ">{error}</p>
                 )}
                 {helperText && !error && (
-                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{helperText}</p>
+                    <p className="mt-1 text-sm text-soft ">{helperText}</p>
                 )}
             </div>
         );

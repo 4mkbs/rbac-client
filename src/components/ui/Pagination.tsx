@@ -53,14 +53,14 @@ const Pagination: React.FC<PaginationProps> = ({
                 <button
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={!hasPrev}
-                    className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+                    className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed "
                 >
                     Previous
                 </button>
                 <button
                     onClick={() => onPageChange(currentPage + 1)}
                     disabled={!hasNext}
-                    className="relative ml-3 inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+                    className="relative ml-3 inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed "
                 >
                     Next
                 </button>
@@ -70,7 +70,7 @@ const Pagination: React.FC<PaginationProps> = ({
                     <button
                         onClick={() => onPageChange(currentPage - 1)}
                         disabled={!hasPrev}
-                        className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700"
+                        className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-soft hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed "
                     >
                         <ChevronLeftIcon className="h-5 w-5" />
                     </button>
@@ -80,10 +80,10 @@ const Pagination: React.FC<PaginationProps> = ({
                             onClick={() => typeof page === 'number' && onPageChange(page)}
                             disabled={typeof page !== 'number'}
                             className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${page === currentPage
-                                    ? 'z-10 bg-primary-50 border-primary-500 text-primary-600 dark:bg-primary-900 dark:border-primary-500 dark:text-primary-200'
+                                    ? 'z-10 bg-primary-50 border-primary-500 text-primary-600 '
                                     : typeof page === 'number'
-                                        ? 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700'
-                                        : 'bg-white border-gray-300 text-gray-700 cursor-default dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400'
+                                        ? 'bg-white border-gray-300 text-soft hover:bg-gray-50 '
+                                        : 'bg-white border-gray-300 text-gray-700 cursor-default '
                                 }`}
                         >
                             {page}
@@ -92,7 +92,7 @@ const Pagination: React.FC<PaginationProps> = ({
                     <button
                         onClick={() => onPageChange(currentPage + 1)}
                         disabled={!hasNext}
-                        className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700"
+                        className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-soft hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed "
                     >
                         <ChevronRightIcon className="h-5 w-5" />
                     </button>

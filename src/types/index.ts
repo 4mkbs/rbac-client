@@ -1,7 +1,7 @@
 export enum UserRole {
-  ADMIN = 'ADMIN',
+  OWNER = 'OWNER',
   MANAGER = 'MANAGER',
-  STAFF = 'STAFF',
+  MEMBER = 'MEMBER',
 }
 
 export enum UserStatus {
@@ -9,11 +9,11 @@ export enum UserStatus {
   INACTIVE = 'INACTIVE',
 }
 
-export enum ProjectStatus {
-  ACTIVE = 'ACTIVE',
-  ARCHIVED = 'ARCHIVED',
-  DELETED = 'DELETED',
-}
+export const ROLE_LABELS: Record<UserRole, string> = {
+  OWNER: 'Owner',
+  MANAGER: 'Manager',
+  MEMBER: 'Member',
+};
 
 export interface User {
   id: string;
@@ -22,21 +22,11 @@ export interface User {
   email: string;
   role: UserRole;
   status: UserStatus;
+  /** Only on the signed-in user. */
+  organization?: { id: string; name: string };
   invitedAt: string;
   createdAt: string;
   updatedAt?: string;
-}
-
-export interface Project {
-  id: string;
-  _id?: string;
-  name: string;
-  description: string;
-  status: ProjectStatus;
-  isDeleted: boolean;
-  createdBy: User | string;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface Invite {
@@ -67,20 +57,16 @@ export interface RegisterData {
   password: string;
 }
 
+export interface NewOrganizationData {
+  organizationName: string;
+  name: string;
+  email: string;
+  password: string;
+}
+
 export interface InviteData {
   email: string;
   role: UserRole;
-}
-
-export interface CreateProjectData {
-  name: string;
-  description?: string;
-}
-
-export interface UpdateProjectData {
-  name?: string;
-  description?: string;
-  status?: ProjectStatus;
 }
 
 export interface PaginationMeta {
@@ -117,11 +103,6 @@ export interface UserQueryParams extends QueryParams {
   status?: UserStatus;
 }
 
-export interface ProjectQueryParams extends QueryParams {
-  status?: ProjectStatus;
-  includeDeleted?: boolean;
-}
-
 export interface InviteQueryParams extends QueryParams {
   status?: 'pending' | 'accepted' | 'expired' | 'cancelled';
 }
@@ -147,9 +128,16 @@ export const AUDIT_ACTIONS = {
   INVITE_RENEWED: 'Invite link renewed',
   INVITE_CANCELLED: 'Invite cancelled',
   SESSION_ENDED: 'Session ended',
-  PROJECT_CREATED: 'Project created',
-  PROJECT_UPDATED: 'Project updated',
-  PROJECT_DELETED: 'Project deleted',
+  ORGANIZATION_CREATED: 'Organization created',
+  PERSON_ADDED: 'Person added',
+  PERSON_UPDATED: 'Person updated',
+  PERSON_DELETED: 'Person deleted',
+  APP_ADDED: 'App added',
+  APP_RENAMED: 'App renamed',
+  APP_DELETED: 'App deleted',
+  ACCESS_GIVEN: 'Access recorded',
+  ACCESS_CHANGED: 'Access changed',
+  ACCESS_REMOVED: 'Access removed',
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;
@@ -171,4 +159,44 @@ export interface AuditLogQueryParams {
   user?: string;
   from?: string;
   to?: string;
+}
+
+export type AccessLevel = 'READ' | 'WRITE' | 'ADMIN';
+
+/** Dates are calendar days as YYYY-MM-DD. */
+export interface Person {
+  id: string;
+  name: string;
+  email: string | null;
+  jobTitle: string;
+  lastDay: string | null;
+}
+
+export interface ManagedApp {
+  id: string;
+  name: string;
+}
+
+export interface Grant {
+  id: string;
+  personId: string;
+  appId: string;
+  level: AccessLevel;
+  endsOn: string | null;
+}
+
+export interface AccessMap {
+  people: Person[];
+  apps: ManagedApp[];
+  grants: Grant[];
+}
+
+export interface ImportResult {
+  applied: boolean;
+  newPeople: string[];
+  newApps: string[];
+  given: number;
+  changed: number;
+  unchanged: number;
+  errors: { row: number; message: string }[];
 }

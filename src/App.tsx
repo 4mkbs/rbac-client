@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AccessProvider } from './access/AccessContext';
 import { Layout, ProtectedRoute } from './components/layout';
-import { Login, Register, Dashboard, Users, Projects, Sessions, AuditLogs } from './pages';
 import { Spinner } from './components/ui';
+import { AccessMap, AccountsToClose, AuditLogs, Login, Register, Sessions, Signup, Users } from './pages';
 import { refreshSession } from './services/api';
 import { useAppDispatch, useAppSelector } from './store/hooks';
 import { logout } from './store/slices/authSlice';
@@ -13,102 +14,43 @@ const App: React.FC = () => {
     const dispatch = useAppDispatch();
 
     useEffect(() => {
-        // Older versions stored tokens here
-        localStorage.removeItem('auth');
         refreshSession().catch(() => dispatch(logout()));
     }, [dispatch]);
 
     if (isRestoring) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+            <div className="min-h-screen flex items-center justify-center">
                 <Spinner />
             </div>
         );
     }
 
+    const guestOnly = (page: React.ReactElement) => (isAuthenticated ? <Navigate to="/" replace /> : page);
+    const only = (roles: UserRole[], page: React.ReactElement) => (
+        <ProtectedRoute allowedRoles={roles}>{page}</ProtectedRoute>
+    );
+
     return (
         <Routes>
-            {/* Public Routes */}
+            <Route path="/login" element={guestOnly(<Login />)} />
+            <Route path="/signup" element={guestOnly(<Signup />)} />
+            <Route path="/register" element={guestOnly(<Register />)} />
             <Route
-                path="/login"
-                element={
-                    isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />
-                }
-            />
-            <Route
-                path="/register"
-                element={
-                    isAuthenticated ? <Navigate to="/dashboard" replace /> : <Register />
-                }
-            />
-
-            {/* Protected Routes */}
-            <Route
-                path="/dashboard"
                 element={
                     <ProtectedRoute>
-                        <Layout>
-                            <Dashboard />
-                        </Layout>
+                        <AccessProvider>
+                            <Layout />
+                        </AccessProvider>
                     </ProtectedRoute>
                 }
-            />
-
-            <Route
-                path="/projects"
-                element={
-                    <ProtectedRoute>
-                        <Layout>
-                            <Projects />
-                        </Layout>
-                    </ProtectedRoute>
-                }
-            />
-
-            <Route
-                path="/users"
-                element={
-                    <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
-                        <Layout>
-                            <Users />
-                        </Layout>
-                    </ProtectedRoute>
-                }
-            />
-
-            <Route
-                path="/audit-log"
-                element={
-                    <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
-                        <Layout>
-                            <AuditLogs />
-                        </Layout>
-                    </ProtectedRoute>
-                }
-            />
-
-            <Route
-                path="/sessions"
-                element={
-                    <ProtectedRoute>
-                        <Layout>
-                            <Sessions />
-                        </Layout>
-                    </ProtectedRoute>
-                }
-            />
-
-            {/* Default redirect */}
-            <Route
-                path="/"
-                element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />}
-            />
-
-            {/* 404 - Redirect to dashboard or login */}
-            <Route
-                path="*"
-                element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />}
-            />
+            >
+                <Route path="/" element={<AccessMap />} />
+                <Route path="/close" element={only([UserRole.OWNER, UserRole.MANAGER], <AccountsToClose />)} />
+                <Route path="/history" element={only([UserRole.OWNER], <AuditLogs />)} />
+                <Route path="/users" element={only([UserRole.OWNER], <Users />)} />
+                <Route path="/sessions" element={<Sessions />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
     );
 };

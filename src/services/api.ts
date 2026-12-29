@@ -62,7 +62,7 @@ export const refreshSession = (): Promise<string> => {
 };
 
 // A 401 from these means wrong credentials, not an expired access token
-const PUBLIC_AUTH_ROUTES = ['/auth/login', '/auth/register-via-invite'];
+const PUBLIC_AUTH_ROUTES = ['/auth/login', '/auth/register', '/auth/register-via-invite'];
 
 // Response interceptor to handle token refresh
 api.interceptors.response.use(

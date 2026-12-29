@@ -36,7 +36,7 @@ const Modal: React.FC<ModalProps> = ({
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <div className="fixed inset-0 bg-black bg-opacity-25 dark:bg-opacity-50" />
+                    <div className="fixed inset-0 bg-black bg-opacity-25 " />
                 </Transition.Child>
 
                 <div className="fixed inset-0 overflow-y-auto">
@@ -51,19 +51,20 @@ const Modal: React.FC<ModalProps> = ({
                             leaveTo="opacity-0 scale-95"
                         >
                             <Dialog.Panel
-                                className={`w-full ${sizeClasses[size]} transform overflow-hidden rounded-lg bg-white dark:bg-gray-800 p-6 text-left align-middle shadow-xl transition-all`}
+                                className={`w-full ${sizeClasses[size]} transform overflow-hidden rounded-lg bg-white p-6 text-left align-middle shadow-xl transition-all`}
                             >
                                 {title && (
                                     <Dialog.Title
                                         as="div"
                                         className="flex items-center justify-between mb-4"
                                     >
-                                        <h3 className="text-lg font-medium text-gray-900 dark:text-white">
+                                        <h3 className="text-lg font-medium text-ink ">
                                             {title}
                                         </h3>
                                         <button
                                             type="button"
-                                            className="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
+                                            aria-label="Close"
+                                            className="text-gray-400 hover:text-soft "
                                             onClick={onClose}
                                         >
                                             <XMarkIcon className="h-5 w-5" />

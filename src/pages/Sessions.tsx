@@ -68,8 +68,8 @@ const Sessions: React.FC = () => {
         <div className="space-y-6 max-w-3xl">
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Sessions</h1>
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                    <h1 className="text-4xl font-semibold tracking-tight ">Sessions</h1>
+                    <p className="mt-1 text-sm text-soft ">
                         Devices signed in to your account. End any session you do not recognise.
                     </p>
                 </div>
@@ -87,20 +87,20 @@ const Sessions: React.FC = () => {
                 )}
             </div>
 
-            <div className="bg-white dark:bg-gray-800 shadow rounded-lg">
+            <div className="bg-white border border-line rounded-xl">
                 {isLoading ? (
                     <div className="flex items-center justify-center h-40">
                         <Spinner size="lg" />
                     </div>
                 ) : hasError ? (
                     <div className="text-center py-12 space-y-4">
-                        <p className="text-gray-600 dark:text-gray-400">Could not load sessions.</p>
+                        <p className="text-soft ">Could not load sessions.</p>
                         <Button variant="secondary" onClick={fetchSessions}>
                             Try again
                         </Button>
                     </div>
                 ) : (
-                    <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+                    <ul className="divide-y divide-gray-200 ">
                         {sessions.map((session) => {
                             const device = describeDevice(session.userAgent);
                             const Icon = /Android|iOS/.test(device)
@@ -110,13 +110,13 @@ const Sessions: React.FC = () => {
                                 <li key={session.id} className="flex items-center gap-4 p-4">
                                     <Icon className="h-8 w-8 flex-shrink-0 text-gray-400" />
                                     <div className="min-w-0 flex-1">
-                                        <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+                                        <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink ">
                                             {device}
                                             {session.isCurrent && (
                                                 <Badge variant="success">This device</Badge>
                                             )}
                                         </p>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                                        <p className="text-sm text-soft ">
                                             Signed in {new Date(session.signedInAt).toLocaleString()}
                                             {session.ipAddress && ` from ${session.ipAddress}`}
                                         </p>

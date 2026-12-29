@@ -1,6 +1,7 @@
 import api from './api';
 import {
   LoginCredentials,
+  NewOrganizationData,
   RegisterData,
   InviteData,
   AuthResponse,
@@ -13,6 +14,11 @@ import {
 export const authService = {
   login: async (credentials: LoginCredentials): Promise<ApiResponse<AuthResponse>> => {
     const response = await api.post('/auth/login', credentials);
+    return response.data;
+  },
+
+  register: async (data: NewOrganizationData): Promise<ApiResponse<AuthResponse>> => {
+    const response = await api.post('/auth/register', data);
     return response.data;
   },
 

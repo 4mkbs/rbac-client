@@ -1,7 +1,8 @@
+export { default as AccessMap } from './AccessMap';
+export { default as AccountsToClose } from './AccountsToClose';
+export { default as AuditLogs } from './AuditLogs';
 export { default as Login } from './Login';
 export { default as Register } from './Register';
-export { default as Dashboard } from './Dashboard';
-export { default as Users } from './Users';
-export { default as Projects } from './Projects';
 export { default as Sessions } from './Sessions';
-export { default as AuditLogs } from './AuditLogs';
+export { default as Signup } from './Signup';
+export { default as Users } from './Users';

@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import App from './App';
 import { store } from './store';
+import '@fontsource-variable/hanken-grotesk';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -13,7 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <BrowserRouter>
                 <App />
                 <Toaster
-                    position="top-right"
+                    position="bottom-right"
                     toastOptions={{
                         duration: 4000,
                         style: {

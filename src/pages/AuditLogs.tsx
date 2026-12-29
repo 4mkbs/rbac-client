@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useState } from 'react';
 import { auditLogService } from '../services';
-import { AUDIT_ACTIONS, AuditAction, AuditLog, PaginationMeta } from '../types';
+import { AccessLevel, AUDIT_ACTIONS, AuditAction, AuditLog, PaginationMeta } from '../types';
+import { formatDay, LEVEL_LABELS } from '../lib/access';
 import { Badge, Button, Input, Pagination, Select, Spinner } from '../components/ui';
 
 const actionOptions = [
@@ -10,12 +11,8 @@ const actionOptions = [
 
 const noFilters = { action: '', user: '', from: '', to: '' };
 
-const badgeFor = (action: AuditAction) => {
-    if (/DELETED|CANCELLED|ENDED/.test(action)) return 'danger';
-    if (/CHANGED|UPDATED|RENEWED/.test(action)) return 'warning';
-    if (/CREATED|ACCEPTED/.test(action)) return 'success';
-    return 'gray';
-};
+// Green means the same as everywhere else: an account was closed
+const badgeFor = (action: AuditAction) => (action === 'ACCESS_REMOVED' ? 'success' : 'gray');
 
 /** Start of a local calendar day, so the filter matches the dates on screen. */
 const startOfDay = (day: string, addDays = 0): string | undefined => {
@@ -25,12 +22,38 @@ const startOfDay = (day: string, addDays = 0): string | undefined => {
     return date.toISOString();
 };
 
-const describe = ({ details = {} }: AuditLog): string => {
-    const { oldRole, newRole, oldStatus, newStatus, name, email, role, ended } = details;
-    if (newRole) return `${oldRole} → ${newRole}`;
-    if (newStatus) return `${oldStatus} → ${newStatus}`;
-    if (ended) return `${ended} other sessions`;
-    return [name, email, role].filter(Boolean).join(', ');
+type Details = Record<string, any>;
+
+const FIELD_LABELS: Record<string, string> = {
+    name: 'name',
+    email: 'email',
+    jobTitle: 'job title',
+    lastDay: 'last day',
+};
+
+const accessText = ({ level, endsOn }: Details): string =>
+    LEVEL_LABELS[level as AccessLevel] + (endsOn ? ` until ${formatDay(endsOn)}` : '');
+
+const describe = ({ action, details }: AuditLog): string => {
+    const d: Details = details ?? {};
+    if (d.level) {
+        const what = `${d.person}, ${d.app}: `;
+        const how = d.via === 'CSV' ? ' (from a CSV file)' : '';
+        if (d.from) return `${what}${accessText(d.from)} → ${accessText(d)}${how}`;
+        if (action === 'ACCESS_REMOVED') return `${what}${accessText(d)}. Confirmed by hand`;
+        return what + accessText(d) + how;
+    }
+    if (d.changes) {
+        const changes = Object.entries(d.changes as Record<string, { from: unknown; to: unknown }>).map(
+            ([field, { from, to }]) => `${FIELD_LABELS[field] ?? field} ${from || 'none'} → ${to || 'none'}`
+        );
+        return `${d.person}: ${changes.join(', ')}`;
+    }
+    if (action === 'APP_RENAMED') return `${d.from} → ${d.app}`;
+    if (d.newRole) return `${d.oldRole} → ${d.newRole}`;
+    if (d.newStatus) return `${d.oldStatus} → ${d.newStatus}`;
+    if (d.ended) return `${d.ended} other sessions`;
+    return [d.person ?? d.app ?? d.name, d.email, d.role].filter(Boolean).join(', ');
 };
 
 const AuditLogs: React.FC = () => {
@@ -87,14 +110,14 @@ const AuditLogs: React.FC = () => {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Audit Log</h1>
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                    Who did what, and when.
+                <h1 className="text-4xl font-semibold tracking-tight ">History</h1>
+                <p className="mt-1 text-sm text-soft ">
+                    Who did what, and when. Entries cannot be edited here.
                     {pagination && status === 'ready' && ` ${pagination.total} entries.`}
                 </p>
             </div>
 
-            <div className="bg-white dark:bg-gray-800 shadow rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white border border-line rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Input
                     id="audit-user"
                     label="Person"
@@ -142,48 +165,48 @@ const AuditLogs: React.FC = () => {
                 )}
             </div>
 
-            <div className="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+            <div className="bg-white border border-line rounded-xl overflow-hidden">
                 {status === 'loading' ? (
                     <div className="flex items-center justify-center h-64">
                         <Spinner size="lg" />
                     </div>
                 ) : status === 'error' ? (
                     <div className="text-center py-12 space-y-4">
-                        <p className="text-gray-600 dark:text-gray-400">
-                            Could not load the audit log.
+                        <p className="text-soft ">
+                            Could not load the history.
                         </p>
                         <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>
                             Try again
                         </Button>
                     </div>
                 ) : logs.length === 0 ? (
-                    <p className="text-center py-12 text-gray-600 dark:text-gray-400">
+                    <p className="text-center py-12 text-soft ">
                         No entries match these filters.
                     </p>
                 ) : (
                     <>
                         <div className="overflow-x-auto">
-                            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                <thead className="bg-gray-50 dark:bg-gray-700">
+                            <table className="min-w-full divide-y divide-gray-200 ">
+                                <thead className="bg-gray-50 ">
                                     <tr>
                                         {['Time', 'Person', 'Action', 'Details', 'IP address'].map((heading) => (
                                             <th
                                                 key={heading}
-                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                                                className="px-6 py-3 text-left text-sm font-semibold "
                                             >
                                                 {heading}
                                             </th>
                                         ))}
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-200 dark:divide-gray-700 text-sm text-gray-600 dark:text-gray-400">
+                                <tbody className="divide-y divide-gray-200 text-sm text-soft ">
                                     {logs.map((log) => (
                                         <tr key={log._id}>
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 {new Date(log.createdAt).toLocaleString()}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="font-medium text-gray-900 dark:text-white">
+                                                <div className="font-medium text-ink ">
                                                     {log.userId?.name ?? 'Unknown'}
                                                 </div>
                                                 <div>{log.userId?.email}</div>

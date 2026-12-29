@@ -1,5 +1,5 @@
 export { default as api } from './api';
 export { authService } from './auth';
 export { userService } from './users';
-export { projectService } from './projects';
+export { accessService } from './access';
 export { auditLogService } from './auditLogs';

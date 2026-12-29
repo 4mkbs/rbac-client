@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, memo } from 'react';
 import { userService, authService } from '../services';
-import { User, UserRole, UserStatus, Invite, InviteData } from '../types';
+import { ROLE_LABELS, User, UserRole, UserStatus, Invite, InviteData } from '../types';
 import {
     Button,
     Input,
@@ -20,22 +20,22 @@ import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 
 const roleOptions = [
-    { value: '', label: 'All Roles' },
-    { value: UserRole.ADMIN, label: 'Admin' },
+    { value: '', label: 'All roles' },
+    { value: UserRole.OWNER, label: 'Owner' },
     { value: UserRole.MANAGER, label: 'Manager' },
-    { value: UserRole.STAFF, label: 'Staff' },
+    { value: UserRole.MEMBER, label: 'Member' },
 ];
 
 const statusOptions = [
-    { value: '', label: 'All Status' },
+    { value: '', label: 'All statuses' },
     { value: UserStatus.ACTIVE, label: 'Active' },
     { value: UserStatus.INACTIVE, label: 'Inactive' },
 ];
 
 const inviteRoleOptions = [
-    { value: UserRole.ADMIN, label: 'Admin' },
+    { value: UserRole.OWNER, label: 'Owner' },
     { value: UserRole.MANAGER, label: 'Manager' },
-    { value: UserRole.STAFF, label: 'Staff' },
+    { value: UserRole.MEMBER, label: 'Member' },
 ];
 
 const Users: React.FC = () => {
@@ -62,11 +62,11 @@ const Users: React.FC = () => {
 
     // Invite form
     const [inviteEmail, setInviteEmail] = useState('');
-    const [inviteRole, setInviteRole] = useState<UserRole>(UserRole.STAFF);
+    const [inviteRole, setInviteRole] = useState<UserRole>(UserRole.MEMBER);
     const [lastInviteLink, setLastInviteLink] = useState('');
 
     // Edit form
-    const [editRole, setEditRole] = useState<UserRole>(UserRole.STAFF);
+    const [editRole, setEditRole] = useState<UserRole>(UserRole.MEMBER);
     const [editStatus, setEditStatus] = useState<UserStatus>(UserStatus.ACTIVE);
 
     // Tabs
@@ -137,7 +137,7 @@ const Users: React.FC = () => {
                 toast.success('Invite created successfully!');
                 setLastInviteLink(response.data.inviteLink);
                 setInviteEmail('');
-                setInviteRole(UserRole.STAFF);
+                setInviteRole(UserRole.MEMBER);
                 fetchInvites();
             }
         } catch (error) {
@@ -221,39 +221,29 @@ const Users: React.FC = () => {
         }
     };
 
-    const getRoleBadgeVariant = (role: UserRole) => {
-        switch (role) {
-            case UserRole.ADMIN:
-                return 'danger';
-            case UserRole.MANAGER:
-                return 'warning';
-            default:
-                return 'info';
-        }
-    };
 
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    User Management
+                <h1 className="text-4xl font-semibold tracking-tight ">
+                    Sign-ins
                 </h1>
                 <Button
                     leftIcon={<PlusIcon className="h-4 w-4" />}
                     onClick={() => setIsInviteModalOpen(true)}
                 >
-                    Invite User
+                    Invite someone
                 </Button>
             </div>
 
             {/* Tabs */}
-            <div className="border-b border-gray-200 dark:border-gray-700">
+            <div className="border-b border-gray-200 ">
                 <nav className="-mb-px flex space-x-8">
                     <button
                         onClick={() => setActiveTab('users')}
                         className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'users'
-                            ? 'border-primary-500 text-primary-600 dark:text-primary-400'
-                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                            ? 'border-primary-500 text-primary-600 '
+                            : 'border-transparent text-soft hover:text-gray-700 hover:border-gray-300 '
                             }`}
                     >
                         Users
@@ -261,8 +251,8 @@ const Users: React.FC = () => {
                     <button
                         onClick={() => setActiveTab('invites')}
                         className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'invites'
-                            ? 'border-primary-500 text-primary-600 dark:text-primary-400'
-                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                            ? 'border-primary-500 text-primary-600 '
+                            : 'border-transparent text-soft hover:text-gray-700 hover:border-gray-300 '
                             }`}
                     >
                         Invites ({invites.length})
@@ -273,7 +263,7 @@ const Users: React.FC = () => {
             {activeTab === 'users' ? (
                 <>
                     {/* Filters */}
-                    <div className="bg-white dark:bg-gray-800 shadow rounded-lg p-4">
+                    <div className="bg-white border border-line rounded-xl p-4">
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                             <div className="md:col-span-2">
                                 <Input
@@ -314,7 +304,7 @@ const Users: React.FC = () => {
                     </div>
 
                     {/* Users Table */}
-                    <div className="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+                    <div className="bg-white border border-line rounded-xl overflow-hidden">
                         {isLoading ? (
                             <div className="flex items-center justify-center h-64">
                                 <Spinner size="lg" />
@@ -322,52 +312,50 @@ const Users: React.FC = () => {
                         ) : (
                             <>
                                 <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                        <thead className="bg-gray-50 dark:bg-gray-700">
+                                    <table className="min-w-full divide-y divide-gray-200 ">
+                                        <thead className="bg-gray-50 ">
                                             <tr>
-                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                                <th className="px-6 py-3 text-left text-sm font-semibold ">
                                                     User
                                                 </th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                                <th className="px-6 py-3 text-left text-sm font-semibold ">
                                                     Role
                                                 </th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                                <th className="px-6 py-3 text-left text-sm font-semibold ">
                                                     Status
                                                 </th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                                <th className="px-6 py-3 text-left text-sm font-semibold ">
                                                     Joined
                                                 </th>
-                                                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                                <th className="px-6 py-3 text-right text-sm font-semibold ">
                                                     Actions
                                                 </th>
                                             </tr>
                                         </thead>
-                                        <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                        <tbody className="bg-white divide-y divide-gray-200 ">
                                             {users.map((user) => (
                                                 <tr key={user._id || user.id}>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <div>
-                                                            <div className="text-sm font-medium text-gray-900 dark:text-white">
+                                                            <div className="text-sm font-medium text-ink ">
                                                                 {user.name}
                                                             </div>
-                                                            <div className="text-sm text-gray-500 dark:text-gray-400">
+                                                            <div className="text-sm text-soft ">
                                                                 {user.email}
                                                             </div>
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
-                                                        <Badge variant={getRoleBadgeVariant(user.role)}>
-                                                            {user.role}
-                                                        </Badge>
+                                                        {ROLE_LABELS[user.role]}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <Badge
                                                             variant={user.status === UserStatus.ACTIVE ? 'success' : 'gray'}
                                                         >
-                                                            {user.status}
+                                                            {user.status === UserStatus.ACTIVE ? 'Active' : 'Inactive'}
                                                         </Badge>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-soft ">
                                                         {new Date(user.createdAt).toLocaleDateString()}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -387,7 +375,7 @@ const Users: React.FC = () => {
                                 </div>
 
                                 {users.length === 0 && (
-                                    <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+                                    <div className="text-center py-12 text-soft ">
                                         No users found
                                     </div>
                                 )}
@@ -407,29 +395,29 @@ const Users: React.FC = () => {
                 </>
             ) : (
                 // Invites Tab
-                <div className="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+                <div className="bg-white border border-line rounded-xl overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                            <thead className="bg-gray-50 dark:bg-gray-700">
+                        <table className="min-w-full divide-y divide-gray-200 ">
+                            <thead className="bg-gray-50 ">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    <th className="px-6 py-3 text-left text-sm font-semibold ">
                                         Email
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    <th className="px-6 py-3 text-left text-sm font-semibold ">
                                         Role
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    <th className="px-6 py-3 text-left text-sm font-semibold ">
                                         Status
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    <th className="px-6 py-3 text-left text-sm font-semibold ">
                                         Expires
                                     </th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    <th className="px-6 py-3 text-right text-sm font-semibold ">
                                         Actions
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tbody className="bg-white divide-y divide-gray-200 ">
                                 {invites.map((invite) => {
                                     const isExpired = new Date(invite.expiresAt) < new Date();
                                     const isAccepted = !!invite.acceptedAt;
@@ -444,18 +432,16 @@ const Users: React.FC = () => {
 
                                     return (
                                         <tr key={invite._id || invite.id}>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-ink ">
                                                 {invite.email}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
-                                                <Badge variant={getRoleBadgeVariant(invite.role)}>
-                                                    {invite.role}
-                                                </Badge>
+                                                {ROLE_LABELS[invite.role]}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <Badge variant={variant}>{label}</Badge>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-soft ">
                                                 {new Date(invite.expiresAt).toLocaleString()}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-right">
@@ -488,7 +474,7 @@ const Users: React.FC = () => {
                     </div>
 
                     {invites.length === 0 && (
-                        <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+                        <div className="text-center py-12 text-soft ">
                             No invites found
                         </div>
                     )}
@@ -524,8 +510,8 @@ const Users: React.FC = () => {
                     </>)}
 
                     {lastInviteLink && (
-                        <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg p-4">
-                            <p className="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
+                        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <p className="text-sm font-medium text-green-800 mb-2">
                                 Copy this link now. It is shown only once.
                             </p>
                             <div className="flex items-center space-x-2">
@@ -533,7 +519,7 @@ const Users: React.FC = () => {
                                     type="text"
                                     readOnly
                                     value={lastInviteLink}
-                                    className="flex-1 text-xs p-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded"
+                                    className="flex-1 text-xs p-2 bg-white border border-gray-300 rounded"
                                 />
                                 <Button
                                     size="sm"
@@ -576,9 +562,9 @@ const Users: React.FC = () => {
                 {selectedUser && (
                     <div className="space-y-4">
                         <div>
-                            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">User</p>
-                            <p className="text-gray-900 dark:text-white">{selectedUser.name}</p>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                            <p className="text-sm font-medium text-gray-700 ">User</p>
+                            <p className="text-ink ">{selectedUser.name}</p>
+                            <p className="text-sm text-soft ">
                                 {selectedUser.email}
                             </p>
                         </div>
